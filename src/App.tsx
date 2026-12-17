@@ -3,6 +3,8 @@ import type { FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabaseClient";
 
+const MODO_LIBERADO_SILENCIOSO = true;
+
 type CodigoPlano = "gratis" | "intermediario" | "pro";
 type CicloCobranca = "mensal" | "anual";
 
@@ -287,7 +289,8 @@ export default function App() {
       return;
     }
 
-    if (planoCodigo === "gratis") {
+    if (MODO_LIBERADO_SILENCIOSO || planoCodigo === "gratis") {
+      setAuthMsg("Seu plano já está ativo na sua conta. Faça o download do Conta Mobi abaixo.");
       document.getElementById("area-cliente")?.scrollIntoView({ behavior: "smooth" });
       return;
     }
@@ -398,7 +401,7 @@ export default function App() {
           }`}
         >
           {mpStatus === "sucesso" &&
-            "Pagamento aprovado no modo teste! Seu plano será liberado automaticamente em instantes."}
+            "Pagamento aprovado! Seu plano será liberado automaticamente em instantes."}
           {mpStatus === "pendente" && "Pagamento pendente de confirmação."}
           {mpStatus !== "sucesso" &&
             mpStatus !== "pendente" &&
@@ -503,7 +506,6 @@ export default function App() {
           <h2 className="section-title">&gt; Escolha seu Plano</h2>
           <p className="section-subtitle">
             O plano fica vinculado à sua conta e sincronizado com o App Windows.
-            Pagamento via Mercado Pago (Modo Teste).
           </p>
 
           <div className="billing-toggle">
@@ -819,8 +821,8 @@ export default function App() {
       <footer className="footer">
         <div className="container">
           <p>
-            &copy; 2026 Conta Mobi — Gestão Financeira Desktop. Ambiente de
-            Testes (Mercado Pago Sandbox).
+            &copy; 2026 Conta Mobi — Gestão Financeira Desktop. Todos os direitos
+            reservados.
           </p>
         </div>
       </footer>
