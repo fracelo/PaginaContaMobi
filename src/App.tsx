@@ -60,6 +60,7 @@ interface TelaCarrossel {
 }
 
 // Edite, adicione ou remova telas aqui (salve os arquivos em public/img/)
+// Edite, adicione ou remova telas aqui (salve os arquivos em public/img/)
 const TELAS_APP: TelaCarrossel[] = [
   {
     src: "/img/tela-dashboard.png",
@@ -194,14 +195,25 @@ function ImagemTela({
   src,
   alt,
   fallbackLabel,
+  onClick,
 }: {
   src: string;
   alt: string;
   fallbackLabel: string;
+  onClick?: () => void;
 }) {
   const [erro, setErro] = useState(false);
   if (erro) return <div className="img-placeholder">{fallbackLabel}</div>;
-  return <img src={src} alt={alt} onError={() => setErro(true)} />;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      onError={() => setErro(true)}
+      onClick={onClick}
+      className={onClick ? "img-zoomavel" : undefined}
+      title={onClick ? "Clique para ver em tamanho real" : undefined}
+    />
+  );
 }
 
 export default function App() {
@@ -219,6 +231,7 @@ export default function App() {
   const [mpStatus, setMpStatus] = useState<string | null>(null);
   const [processandoPlano, setProcessandoPlano] = useState<CodigoPlano | null>(null);
   const [indiceTela, setIndiceTela] = useState(0);
+  const [imagemAmpliada, setImagemAmpliada] = useState<TelaCarrossel | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -277,6 +290,19 @@ export default function App() {
 
     void carregarDadosUsuario(sessao.user.id);
   }, [sessao]);
+
+  useEffect(() => {
+    if (!imagemAmpliada) return;
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setImagemAmpliada(null);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [imagemAmpliada]);
 
   const mapaPlanos = Object.fromEntries(
     planos.map((item) => [item.codigo, item])
@@ -499,6 +525,13 @@ export default function App() {
               src="/img/tela-dashboard.png"
               alt="Dashboard do Conta Mobi"
               fallbackLabel="Coloque o print principal em public/img/tela-dashboard.png"
+              onClick={() =>
+                setImagemAmpliada({
+                  src: "/img/tela-dashboard.png",
+                  titulo: "Dashboard do Conta Mobi",
+                  descricao: "Visão geral do sistema financeiro desktop.",
+                })
+              }
             />
           </div>
         </div>
@@ -554,6 +587,7 @@ export default function App() {
                   src={telaAtual.src}
                   alt={telaAtual.titulo}
                   fallbackLabel={`Salve a imagem em public${telaAtual.src}`}
+                  onClick={() => setImagemAmpliada(telaAtual)}
                 />
               </div>
 
@@ -565,6 +599,8 @@ export default function App() {
               >
                 ›
               </button>
+
+              <span className="carousel-zoom-hint">Clique para ampliar</span>
             </div>
 
             <div className="carousel-caption">
@@ -919,6 +955,41 @@ export default function App() {
           </p>
         </div>
       </footer>
+
+      {imagemAmpliada && (
+        <div
+          className="lightbox-overlay"
+          onClick={() => setImagemAmpliada(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={imagemAmpliada.titulo}
+        >
+          <div
+            className="lightbox-content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="lightbox-close"
+              onClick={() => setImagemAmpliada(null)}
+              aria-label="Fechar visualização"
+            >
+              ✕
+            </button>
+            <div className="lightbox-scroll">
+              <img
+                src={imagemAmpliada.src}
+                alt={imagemAmpliada.titulo}
+                className="lightbox-img"
+              />
+            </div>
+            <div className="lightbox-caption">
+              <strong>{imagemAmpliada.titulo}</strong>
+              <p>{imagemAmpliada.descricao}</p>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
