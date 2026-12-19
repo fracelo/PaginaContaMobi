@@ -53,6 +53,59 @@ interface VersaoApp {
   requisitos: string;
 }
 
+interface TelaCarrossel {
+  src: string;
+  titulo: string;
+  descricao: string;
+}
+
+// Edite, adicione ou remova telas aqui (salve os arquivos em public/img/)
+const TELAS_APP: TelaCarrossel[] = [
+  {
+    src: "/img/tela-dashboard.png",
+    titulo: "Dashboard Financeiro Consolidado",
+    descricao:
+      "Acompanhe saldo em contas, receitas, despesas, faturas de cartões e gráficos interativos por categoria em uma única tela.",
+  },
+  {
+    src: "/img/tela-fluxo.png",
+    titulo: "Fluxo de Caixa Projetado",
+    descricao:
+      "Visualize a evolução do seu saldo dia a dia, semana a semana ou mês a mês, somando saldos atuais, recebimentos e contas em aberto.",
+  },
+  {
+    src: "/img/tela-orcamento.png",
+    titulo: "Orçamento e Planejamento Financeiro",
+    descricao:
+      "Planeje suas despesas e receitas por categoria, acompanhe o que foi gasto e o que ainda pode ser utilizado dentro do seu orçamento.",
+  },
+  
+  {
+    src: "/img/tela-contas.png",
+    titulo: "Contas a Pagar e a Receber",
+    descricao:
+      "Controle vencimentos, baixas parciais ou totais, juros, descontos e parcelamentos sem perder nenhum compromisso.",
+  },
+  {
+    src: "/img/tela-cartoes.png",
+    titulo: "Gestão de Cartões e Faturas",
+    descricao:
+      "Lance compras parceladas em segundos, acompanhe o limite utilizado e controle o fechamento e pagamento de cada fatura.",
+  },
+  {
+    src: "/img/tela-categorias.png",
+    titulo: "Categorias de Despesas e Receitas",
+    descricao:
+      "Classifique suas movimentações em categorias e subcategorias, permitindo relatórios detalhados e gráficos por tipo de gasto ou receita.",
+  },
+  {
+    src: "/img/tela-lancamentos.png",
+    titulo: "Lançamentos Financeiros de Contas Correntes",
+    descricao:
+      "Lance despesas e receitas em contas correntes, com opções de recorrência, parcelamento e anexos de comprovantes.",
+  },
+];
+
 const PLANOS_FALLBACK: Plano[] = [
   {
     codigo: "gratis",
@@ -165,6 +218,7 @@ export default function App() {
   const [versao, setVersao] = useState<VersaoApp | null>(null);
   const [mpStatus, setMpStatus] = useState<string | null>(null);
   const [processandoPlano, setProcessandoPlano] = useState<CodigoPlano | null>(null);
+  const [indiceTela, setIndiceTela] = useState(0);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -233,6 +287,16 @@ export default function App() {
   const p = mapaPlanos.pro ?? PLANOS_FALLBACK[2];
 
   const fmt = (v: number) => Number(v).toFixed(2).replace(".", ",");
+
+  const telaAtual = TELAS_APP[indiceTela] ?? TELAS_APP[0];
+
+  function telaAnterior() {
+    setIndiceTela((atual) => (atual === 0 ? TELAS_APP.length - 1 : atual - 1));
+  }
+
+  function proximaTela() {
+    setIndiceTela((atual) => (atual === TELAS_APP.length - 1 ? 0 : atual + 1));
+  }
 
   function renderLimite(valor: number | null) {
     if (valor === null) return <IconeCheck texto="Livre" />;
@@ -472,31 +536,60 @@ export default function App() {
       <section id="telas" className="section bg-soft">
         <div className="container">
           <h2 className="section-title">&gt; Telas do Aplicativo</h2>
-          <div className="screens-grid">
-            <figure className="screen-card">
-              <ImagemTela
-                src="/img/tela-dashboard.png"
-                alt="Dashboard Financeiro"
-                fallbackLabel="public/img/tela-dashboard.png"
-              />
-              <figcaption>Dashboard com gráficos e saldos</figcaption>
-            </figure>
-            <figure className="screen-card">
-              <ImagemTela
-                src="/img/tela-fluxo.png"
-                alt="Fluxo de Caixa"
-                fallbackLabel="public/img/tela-fluxo.png"
-              />
-              <figcaption>Fluxo de Caixa diário, semanal e mensal</figcaption>
-            </figure>
-            <figure className="screen-card">
-              <ImagemTela
-                src="/img/tela-contas.png"
-                alt="Contas a Pagar e Receber"
-                fallbackLabel="public/img/tela-contas.png"
-              />
-              <figcaption>Contas a Pagar, Receber e Cartões</figcaption>
-            </figure>
+
+          <div className="carousel-container">
+            <div className="carousel-stage">
+              <button
+                type="button"
+                className="carousel-btn carousel-btn-prev"
+                onClick={telaAnterior}
+                aria-label="Tela anterior"
+              >
+                ‹
+              </button>
+
+              <div className="carousel-image-wrap">
+                <ImagemTela
+                  key={telaAtual.src}
+                  src={telaAtual.src}
+                  alt={telaAtual.titulo}
+                  fallbackLabel={`Salve a imagem em public${telaAtual.src}`}
+                />
+              </div>
+
+              <button
+                type="button"
+                className="carousel-btn carousel-btn-next"
+                onClick={proximaTela}
+                aria-label="Próxima tela"
+              >
+                ›
+              </button>
+            </div>
+
+            <div className="carousel-caption">
+              <div className="carousel-caption-header">
+                <h3>{telaAtual.titulo}</h3>
+                <span className="carousel-counter">
+                  {indiceTela + 1} / {TELAS_APP.length}
+                </span>
+              </div>
+              <p>{telaAtual.descricao}</p>
+            </div>
+
+            <div className="carousel-dots" role="tablist" aria-label="Selecionar tela">
+              {TELAS_APP.map((tela, idx) => (
+                <button
+                  key={tela.src}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === indiceTela}
+                  aria-label={`Ver ${tela.titulo}`}
+                  className={`carousel-dot ${idx === indiceTela ? "active" : ""}`}
+                  onClick={() => setIndiceTela(idx)}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </section>
